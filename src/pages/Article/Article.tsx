@@ -1,20 +1,19 @@
-import { createComputed} from 'solid-js'
+import { createComputed } from 'solid-js'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { useStore } from '../../store/storeContext'
 import { useRouter } from '../../routeContext'
 
-
 import { IArticle, IProfile } from '../../api/RealWorldApi'
+import { FavoriteButton } from '../../components/FavoriteButton'
 import { FollowingButton } from '../../components/FollowingButton'
-
 
 interface IArticleProps {
   slug: string
 }
 
 export default ({ slug }: IArticleProps) => {
-  const [store, { deleteArticle, loadProfile, unfollow, follow }] = useStore()
+  const [store, { unmakeFavorite, makeFavorite, loadProfile, unfollow, follow }] = useStore()
   const { setLocation } = useRouter()
   const article = store.articles[slug]
 
@@ -28,6 +27,19 @@ export default ({ slug }: IArticleProps) => {
       return DOMPurify.sanitize(html)
     }
     return ''
+  }
+
+  const onClickFavorite = (article: IArticle, e: InputEvent) => {
+    e.preventDefault()
+    if (store.token){
+      const slug: string = article.slug
+      article.favorited ? unmakeFavorite(slug) : makeFavorite(slug)
+    }
+    else {
+      setLocation('login')
+    }
+
+
   }
 
   const onClickFollow = (ev: InputEvent) => {
@@ -66,9 +78,10 @@ export default ({ slug }: IArticleProps) => {
               <span class="date" textContent={/*@once*/ new Date(article.createdAt).toDateString()} />
             </div>
             <FollowingButton profile={store.profile} onClick={onClickFollow} />
+            &nbsp;
+            <FavoriteButton article={article} title={'Favorite Article'} onClick={onClickFavorite} />
           </div>
         </div>
-
       </div>
     </div>
   )
