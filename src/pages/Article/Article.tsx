@@ -1,11 +1,12 @@
-import { createComputed } from 'solid-js'
+import { createComputed} from 'solid-js'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { useStore } from '../../store/storeContext'
 import { useRouter } from '../../routeContext'
 
-import { IArticle, IProfile } from '../../api/RealWorldApi'
 
+import { IArticle, IProfile } from '../../api/RealWorldApi'
+import { FollowingButton } from '../../components/FollowingButton'
 
 
 interface IArticleProps {
@@ -13,7 +14,7 @@ interface IArticleProps {
 }
 
 export default ({ slug }: IArticleProps) => {
-  const [store, { loadProfile }] = useStore()
+  const [store, { deleteArticle, loadProfile, unfollow, follow }] = useStore()
   const { setLocation } = useRouter()
   const article = store.articles[slug]
 
@@ -29,8 +30,10 @@ export default ({ slug }: IArticleProps) => {
     return ''
   }
 
-
-
+  const onClickFollow = (ev: InputEvent) => {
+    ev.preventDefault()
+    const promise = store.profile.following ? unfollow() : follow()
+  }
 
   return (
     <div class="article-page">
@@ -62,9 +65,10 @@ export default ({ slug }: IArticleProps) => {
               </a>
               <span class="date" textContent={/*@once*/ new Date(article.createdAt).toDateString()} />
             </div>
-
+            <FollowingButton profile={store.profile} onClick={onClickFollow} />
           </div>
         </div>
+
       </div>
     </div>
   )
